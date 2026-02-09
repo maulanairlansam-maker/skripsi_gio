@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - PT.APN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .nav-item {
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background: rgba(250, 204, 21, 0.1);
+            transform: translateX(4px);
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #facc15;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar w-64 bg-white shadow-lg border-r border-gray-100 flex flex-col">
+            <!-- Logo -->
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center">
+                        <i data-lucide="scan-line" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-gray-800">PT.APN</h1>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-4 space-y-2 overflow-y-auto">
+                <a href="dashboard-admin.html" class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 font-medium">
+                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="scan-admin.html" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 font-medium">
+                    <i data-lucide="scan" class="w-5 h-5"></i>
+                    <span>Scan Absen</span>
+                </a>
+                <a href="data-admin.html" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 font-medium">
+                    <i data-lucide="database" class="w-5 h-5"></i>
+                    <span>Data Absensi</span>
+                </a>
+                <a href="gaji-admin.html" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 font-medium">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                    <span>Penggajian</span>
+                </a>
+                <a href="laporan-admin.html" class="nav-item flex items-center space-x-3 px-4 py-3 rounded-xl text-gray-700 font-medium">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span>Laporan</span>
+                </a>
+            </nav>
+
+            <!-- User Profile -->
+            <div class="p-4 border-t border-gray-100">
+                <div class="flex items-center space-x-3 px-4 py-3 rounded-xl bg-gray-50">
+                    <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-full flex items-center justify-center">
+                        <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-medium text-gray-800">Admin User</p>
+                        <p class="text-xs text-gray-500">admin@example.com</p>
+                    </div>
+                    <a href="../index.html" class="text-gray-400 hover:text-yellow-500 transition-colors">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto bg-gray-50">
+            <!-- Header -->
+            <header class="bg-white shadow-sm border-b border-gray-100 px-8 py-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                        <p class="text-sm text-gray-600 mt-1">Ringkasan data absensi bulanan karyawan</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <i data-lucide="bell" class="w-6 h-6 text-gray-400 cursor-pointer hover:text-yellow-500 transition-colors"></i>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-yellow-500 rounded-full"></span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-800" id="currentDate"></p>
+                            <p class="text-xs text-gray-500" id="currentTime"></p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content -->
+            <div class="p-8">
+                <!-- Summary Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Total Jam Kerja -->
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center">
+                                <i data-lucide="clock" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <span class="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-lg">+8%</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-1">3,240</h3>
+                        <p class="text-sm text-gray-600">Total Jam Kerja</p>
+                    </div>
+
+                    <!-- Total Lembur -->
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center">
+                                <i data-lucide="moon" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <span class="text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded-lg">+3%</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-1">245</h3>
+                        <p class="text-sm text-gray-600">Total Lembur</p>
+                    </div>
+
+                    <!-- Statistik Absensi -->
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center">
+                                <i data-lucide="file-check" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-lg">+12%</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-1">156</h3>
+                        <p class="text-sm text-gray-600">Statistik Absensi</p>
+                    </div>
+
+                    <!-- Distribusi Lokasi Kerja -->
+                    <div class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center">
+                                <i data-lucide="map-pin" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <span class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-1 rounded-lg">5</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-1">5</h3>
+                        <p class="text-sm text-gray-600">Lokasi Kerja</p>
+                    </div>
+                </div>
+
+                <!-- Quick Navigation -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <a href="scan-admin.html" class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center space-x-4 group">
+                        <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="scan" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-800 group-hover:text-yellow-600 transition-colors">Scan Absensi</h3>
+                            <p class="text-sm text-gray-600">Proses scan formulir absensi</p>
+                        </div>
+                    </a>
+
+                    <a href="data-admin.html" class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center space-x-4 group">
+                        <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="database" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-800 group-hover:text-yellow-600 transition-colors">Data Absensi</h3>
+                            <p class="text-sm text-gray-600">Kelola data absensi karyawan</p>
+                        </div>
+                    </a>
+
+                    <a href="laporan-admin.html" class="card-hover bg-white rounded-2xl p-6 shadow-sm border border-gray-100 flex items-center space-x-4 group">
+                        <div class="w-14 h-14 bg-gradient-to-br from-yellow-400 to-yellow-500 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i data-lucide="file-text" class="w-7 h-7 text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-800 group-hover:text-yellow-600 transition-colors">Laporan</h3>
+                            <p class="text-sm text-gray-600">Generate laporan absensi</p>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Statistik Absensi Chart -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Statistik Absensi Bulanan</h3>
+                        <div class="relative" style="height: 300px;">
+                            <canvas id="attendanceChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Distribusi Lokasi Kerja Chart -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Distribusi Lokasi Kerja</h3>
+                        <div class="relative" style="height: 350px;">
+                            <canvas id="workHoursChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        // Update time and date
+        function updateDateTime() {
+            const now = new Date();
+            const dateString = now.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentDate').textContent = dateString;
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        
+        // Attendance Chart
+        const attendanceCtx = document.getElementById('attendanceChart').getContext('2d');
+        new Chart(attendanceCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul'],
+                datasets: [{
+                    label: 'Total Jam Kerja',
+                    data: [3240, 3280, 3150, 3320, 3200, 3180, 3240],
+                    borderColor: '#facc15',
+                    backgroundColor: 'rgba(250, 204, 21, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                aspectRatio: 1.5,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Work Hours Chart
+        const workHoursCtx = document.getElementById('workHoursChart').getContext('2d');
+        new Chart(workHoursCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['MCC15', 'TRK', 'IPIP', 'Huangxi'],
+                datasets: [{
+                    data: [35, 30, 20, 15],
+                    backgroundColor: [
+                        '#facc15',
+                        '#fbbf24',
+                        '#f59e0b',
+                        '#d97706'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 10,
+                            boxWidth: 12,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
